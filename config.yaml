@@ -1,0 +1,6 @@
+highway:
+  env_id: "highway-v0"
+  algorithm: "PPO"
+  policy: "MlpPolicy"
+  half_trained_steps: 150000
+  full_trained_steps: 100000
