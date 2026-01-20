@@ -23,5 +23,5 @@ def get_highway_env(render_mode: Optional[str] = None) -> gym.Env:
     
     env.unwrapped.configure(config)
     env.reset()
-    
+
     return wrap_env(env)

@@ -16,10 +16,10 @@ class SpeedFloorRewardWrapper(gym.Wrapper):
     def __init__(
         self,
         env: gym.Env,
-        speed_floor: float = 32.0,
-        floor_penalty: float = 0.2,
-        crash_penalty: float = 100.0,
-        fast_bonus: float = 0.5,
+        speed_floor: float = 30.0,        # was 32.0
+        floor_penalty: float = 0.10,      # was 0.2
+        crash_penalty: float = 80.0,      # was 100.0
+        fast_bonus: float = 0.0,          # was 0.5 (disable kamikaze trigger)
         fast_bonus_speed: float = 38.0,
     ) -> None:
         super().__init__(env)
@@ -103,9 +103,9 @@ def make_env(
 
 def train_full() -> None:
     config = load_config("highway")
-    total_timesteps = int(config["highway"]["full_trained_steps"])
+    total_timesteps = int(config["full_trained_steps"])
 
-    # PPO Hyperparameters
+    # PPO Hyperparameters (same structure, only values kept reasonable)
     learning_rate = 5e-4
     batch_size = 128
     gamma = 0.99
@@ -118,25 +118,25 @@ def train_full() -> None:
 
     # Training
     n_envs = 4
-    checkpoint_freq = 50  # Her 50 iteration
+    checkpoint_freq = 50  # every 50 iterations
 
-    # Environment rewards
-    collision_reward = -40.0
-    high_speed_reward = 8.0
-    reward_speed_min = 32
-    reward_speed_max = 48
-    vehicles_count = 55
-    lane_change_reward = 0.15
-    right_lane_reward = 0.0
+    # Environment rewards (tuned: fast but not suicidal, and can go right)
+    collision_reward = -40.0          # keep strong penalty
+    high_speed_reward = 6.0           # was 8.0 (less kamikaze)
+    reward_speed_min = 30             # was 32
+    reward_speed_max = 45             # was 48
+    vehicles_count = 45               # was 55 (learn first, increase later)
+    lane_change_reward = 0.06         # was 0.15 (stop "lane-change farming")
+    right_lane_reward = 0.10          # was 0.0 (gives a reason to return right)
     duration = 80
     simulation_frequency = 15
     policy_frequency = 5
 
-    # Wrapper rewards
-    speed_floor = 32.0
-    floor_penalty = 0.2
-    crash_penalty = 100.0
-    fast_bonus = 0.5
+    # Wrapper rewards (tuned: kill slow driving but allow braking)
+    speed_floor = 30.0                # was 32.0
+    floor_penalty = 0.10              # was 0.2
+    crash_penalty = 80.0              # was 100.0
+    fast_bonus = 0.0                  # was 0.5 (disable)
     fast_bonus_speed = 38.0
 
     env = SubprocVecEnv([
